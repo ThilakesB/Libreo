@@ -26,35 +26,49 @@ const defaultCardsData: CardData[] = [
     image: "/Thefounderoflibreo.png",
     alt: "The Founder of Libreo",
     title: "The Founder of Libreo",
-    subtitle: "01 / Leadership",
+    subtitle: "01 / Founder & Lead",
   },
   {
     id: 2,
-    image: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=80&w=1200&auto=format&fit=crop",
-    alt: "Abstract Fluid 2",
-    title: "Liquid Glass Dynamics",
-    subtitle: "02 / Texture",
+    image: "/2nd-card.jpeg",
+    alt: "Full Stack Engineer",
+    title: "Full Stack Engineer",
+    subtitle: "02 / Full Stack",
   },
   {
     id: 3,
-    image: "https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?q=80&w=1200&auto=format&fit=crop",
-    alt: "Abstract Fluid 3",
-    title: "Dynamic Lighting",
-    subtitle: "03 / Illumination",
+    image: "/3rd-card.jpeg",
+    alt: "UI/UX Designer",
+    title: "UI/UX Designer",
+    subtitle: "03 / UI & UX",
   },
   {
     id: 4,
-    image: "https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=1200&auto=format&fit=crop",
-    alt: "Abstract Fluid 4",
-    title: "Elegance in Motion",
-    subtitle: "04 / Motion",
+    image: "/4th-card.png",
+    alt: "DevOps Engineer",
+    title: "DevOps Engineer",
+    subtitle: "04 / DevOps & Cloud",
   },
   {
     id: 5,
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop",
-    alt: "Abstract Fluid 5",
-    title: "Architectural Precision",
-    subtitle: "05 / Geometry",
+    image: "/5th-card.png",
+    alt: "Hardware Engineer",
+    title: "Hardware Engineer",
+    subtitle: "05 / Hardware & IoT",
+  },
+  {
+    id: 6,
+    image: "/6th-card.png",
+    alt: "Systems Architect",
+    title: "Systems Architect",
+    subtitle: "06 / Systems & Backend",
+  },
+  {
+    id: 7,
+    image: "/7th-card.png",
+    alt: "AI & Product Engineer",
+    title: "AI & Product Engineer",
+    subtitle: "07 / AI & Product",
   },
 ];
 
@@ -143,8 +157,8 @@ const StickyCard002 = ({
     <div className={cn("relative min-h-screen w-full bg-black text-white", className)} ref={container}>
       <div className="sticky-cards relative flex h-screen w-full flex-col items-center justify-center overflow-hidden p-4 lg:p-8">
         <div className="mb-6 text-center">
-          <span className="text-xs uppercase tracking-widest text-white/50 font-body">Featured Showcase</span>
-          <h2 className="text-3xl md:text-5xl font-heading italic text-white mt-1">Members</h2>
+          <span className="text-xs uppercase tracking-widest text-white/50 font-body">The Pillars</span>
+          <h2 className="text-3xl md:text-5xl font-heading italic text-white mt-1">The Pillars of Libreo</h2>
         </div>
 
         <div

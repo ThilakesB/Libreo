@@ -140,11 +140,6 @@ export const KineticManifesto = () => {
             </li>
           ))}
         </ul>
-
-        {/* Bottom Subtext */}
-        <p className="mt-14 text-white/40 font-body text-xs md:text-sm font-light max-w-md mx-auto">
-          Hover over each line to interact with the kinetic typography.
-        </p>
       </div>
     </section>
   );
