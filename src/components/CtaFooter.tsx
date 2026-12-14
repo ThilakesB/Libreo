@@ -1,37 +1,14 @@
-import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
-import Hls from "hls.js";
+import { CloudShader } from "@/components/ui/cloud-shader";
 
 const CtaFooter = () => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const src = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8";
-
-    if (Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(src);
-      hls.attachMedia(video);
-      return () => hls.destroy();
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = src;
-    }
-  }, []);
-
   return (
     <section className="relative py-32 px-6 md:px-16 lg:px-24 text-center overflow-hidden">
-      {/* Background HLS Video */}
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover z-0"
-      />
+      {/* Background Cloud Shader */}
+      <CloudShader className="!absolute inset-0 h-full w-full z-0" />
+
+      {/* Subtle dark scrim for text contrast */}
+      <div className="absolute inset-0 bg-black/35 z-[1] pointer-events-none" />
 
       {/* Top fade */}
       <div
