@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Hls from "hls.js";
 
 const CtaFooter = () => {
-  const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -12,46 +11,42 @@ const CtaFooter = () => {
 
     const src = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8";
 
-    if (Hls.isSupported()) {
-      const hls = new Hls();
-      hls.on(Hls.Events.ERROR, (_, error) => {
-        if (error.fatal) setPlaying(false);
+    let hls: Hls | undefined;
+    video.muted = true;
+
+    const play = () => {
+      if (video.paused) void video.play().catch(() => {
+        // Autoplay may require a user gesture.
       });
-      hls.loadSource(src);
-      hls.attachMedia(video);
-      return () => hls.destroy();
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    };
+
+    video.addEventListener("canplay", play);
+    window.addEventListener("pointerup", play);
+    window.addEventListener("keydown", play);
+
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = src;
+    } else if (Hls.isSupported()) {
+      hls = new Hls();
+      hls.attachMedia(video);
+      hls.loadSource(src);
     }
+
+    return () => {
+      window.removeEventListener("pointerup", play);
+      window.removeEventListener("keydown", play);
+      video.removeEventListener("canplay", play);
+      hls?.destroy();
+      video.removeAttribute("src");
+      video.load();
+    };
   }, []);
 
   return (
     <section className="relative py-32 px-6 md:px-16 lg:px-24 text-center overflow-hidden">
-      {!playing && (
-        <svg aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none">
-          {[0, 1].map(layer => (
-            <g key={layer} className="hero-wave" fill="none" stroke="#a9d6ee">
-              {Array.from({ length: 36 }, (_, i) => {
-                const y = 350 + i * 3;
-                const amplitude = 290 - i * 9;
-                const cycle = `c400 ${-amplitude} 800 ${amplitude} 1200 0`;
-                return (
-                  <path key={i} opacity={0.38 - i * 0.009}
-                    d={`M0 ${y} ${cycle} ${cycle}`} />
-                );
-              })}
-            </g>
-          ))}
-        </svg>
-      )}
+      {/* Background HLS Video */}
       <video
         ref={videoRef}
-        onPlaying={() => setPlaying(true)}
-        onWaiting={() => setPlaying(false)}
-        onPause={() => setPlaying(false)}
-        onError={() => setPlaying(false)}
-        style={{ opacity: playing ? 1 : 0 }}
         autoPlay
         loop
         muted
