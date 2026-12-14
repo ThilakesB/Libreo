@@ -85,10 +85,29 @@ const StickyCard002 = ({
     () => {
       gsap.registerPlugin(ScrollTrigger);
 
-      const imageElements = imageRefs.current;
+      const imageElements = imageRefs.current.slice(0, cards.length);
       const totalCards = imageElements.length;
 
       if (!imageElements[0]) return;
+
+      // Float photos independently of the scroll transforms and captions.
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".pillar-photo",
+          { scale: 1.06, yPercent: -2 },
+          {
+            scale: 1.06,
+            yPercent: 2,
+            duration: 4,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          },
+        );
+      }, container.current!);
+
+      if (totalCards === 1) return () => media.revert();
 
       gsap.set(imageElements[0], { y: "0%", scale: 1, rotation: 0 });
 
@@ -101,7 +120,7 @@ const StickyCard002 = ({
         scrollTrigger: {
           trigger: ".sticky-cards",
           start: "top top",
-          end: `+=${window.innerHeight * (totalCards - 1)}`,
+          end: () => `+=${window.innerHeight * (totalCards - 1)}`,
           pin: true,
           scrub: 0.5,
           pinSpacing: true,
@@ -136,21 +155,10 @@ const StickyCard002 = ({
         );
       }
 
-      const resizeObserver = new ResizeObserver(() => {
-        ScrollTrigger.refresh();
-      });
-
-      if (container.current) {
-        resizeObserver.observe(container.current);
-      }
-
-      return () => {
-        resizeObserver.disconnect();
-        scrollTimeline.kill();
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      };
+      // useGSAP reverts this component's timeline and pin on cleanup.
+      return () => media.revert();
     },
-    { scope: container },
+    { scope: container, dependencies: [cards], revertOnUpdate: true },
   );
 
   return (
@@ -181,7 +189,7 @@ const StickyCard002 = ({
               <img
                 src={card.image}
                 alt={card.alt || ""}
-                className="h-full w-full object-cover"
+                className="pillar-photo h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
               {(card.title || card.subtitle) && (
