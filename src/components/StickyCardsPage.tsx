@@ -1,3 +1,4 @@
+import founderPhoto from "../../Thefounderoflibreo.png";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 export interface CardData {
   id: number | string;
   image: string;
+  fallbackImage?: string;
   alt?: string;
   title?: string;
   subtitle?: string;
@@ -23,49 +25,56 @@ export interface StickyCard002Props {
 const defaultCardsData: CardData[] = [
   {
     id: 1,
-    image: "/Thefounderoflibreo.png",
+    image: founderPhoto,
+    fallbackImage: `${import.meta.env.BASE_URL}Thefounderoflibreo.png`,
     alt: "The Founder of Libreo",
     title: "The Founder of Libreo",
     subtitle: "01 / Founder & Lead",
   },
   {
     id: 2,
-    image: "/2nd-card.jpeg",
+    image: `${import.meta.env.BASE_URL}2nd-card.jpeg`,
+    fallbackImage: `${import.meta.env.BASE_URL}2nd card.jpeg`,
     alt: "Full Stack Engineer",
     title: "Full Stack Engineer",
     subtitle: "02 / Full Stack",
   },
   {
     id: 3,
-    image: "/3rd-card.jpeg",
+    image: `${import.meta.env.BASE_URL}3rd-card.jpeg`,
+    fallbackImage: `${import.meta.env.BASE_URL}3rd card.jpeg`,
     alt: "UI/UX Designer",
     title: "UI/UX Designer",
     subtitle: "03 / UI & UX",
   },
   {
     id: 4,
-    image: "/4th-card.png",
+    image: `${import.meta.env.BASE_URL}4th-card.png`,
+    fallbackImage: `${import.meta.env.BASE_URL}4th card.png`,
     alt: "DevOps Engineer",
     title: "DevOps Engineer",
     subtitle: "04 / DevOps & Cloud",
   },
   {
     id: 5,
-    image: "/5th-card.png",
+    image: `${import.meta.env.BASE_URL}5th-card.png`,
+    fallbackImage: `${import.meta.env.BASE_URL}5th card.png`,
     alt: "Hardware Engineer",
     title: "Hardware Engineer",
     subtitle: "05 / Hardware & IoT",
   },
   {
     id: 6,
-    image: "/6th-card.png",
+    image: `${import.meta.env.BASE_URL}6th-card.png`,
+    fallbackImage: `${import.meta.env.BASE_URL}6th card.png`,
     alt: "Systems Architect",
     title: "Systems Architect",
     subtitle: "06 / Systems & Backend",
   },
   {
     id: 7,
-    image: "/7th-card.png",
+    image: `${import.meta.env.BASE_URL}7th-card.png`,
+    fallbackImage: `${import.meta.env.BASE_URL}7th card.png`,
     alt: "AI & Product Engineer",
     title: "AI & Product Engineer",
     subtitle: "07 / AI & Product",
@@ -95,11 +104,11 @@ const StickyCard002 = ({
       media.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           ".pillar-photo",
-          { scale: 1.06, yPercent: -2 },
+          { scale: 0.94, yPercent: -3 },
           {
-            scale: 1.06,
-            yPercent: 2,
-            duration: 4,
+            scale: 0.94,
+            yPercent: 3,
+            duration: 3,
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
@@ -109,11 +118,11 @@ const StickyCard002 = ({
 
       if (totalCards === 1) return () => media.revert();
 
-      gsap.set(imageElements[0], { y: "0%", scale: 1, rotation: 0 });
+      gsap.set(imageElements[0], { yPercent: 0, scale: 1, rotation: 0 });
 
       for (let i = 1; i < totalCards; i++) {
         if (!imageElements[i]) continue;
-        gsap.set(imageElements[i], { y: "100%", scale: 1, rotation: 0 });
+        gsap.set(imageElements[i], { yPercent: 100, scale: 1, rotation: 0 });
       }
 
       const scrollTimeline = gsap.timeline({
@@ -147,7 +156,7 @@ const StickyCard002 = ({
         scrollTimeline.to(
           nextImage,
           {
-            y: "0%",
+            yPercent: 0,
             duration: 1,
             ease: "none",
           },
@@ -171,7 +180,7 @@ const StickyCard002 = ({
 
         <div
           className={cn(
-            "relative h-[70vh] w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl overflow-hidden rounded-2xl shadow-2xl border border-white/10",
+            "relative h-[min(70svh,115vw)] w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl overflow-hidden rounded-2xl shadow-2xl border border-white/10",
             containerClassName,
           )}
         >
@@ -182,16 +191,22 @@ const StickyCard002 = ({
                 imageRefs.current[i] = el;
               }}
               className={cn(
-                "absolute inset-0 h-full w-full overflow-hidden rounded-2xl",
+                "absolute inset-0 h-full w-full overflow-hidden rounded-2xl bg-black",
                 imageClassName,
               )}
             >
               <img
                 src={card.image}
+                onError={(event) => {
+                  const photo = event.currentTarget;
+                  if (card.fallbackImage && photo.getAttribute("src") !== card.fallbackImage) {
+                    photo.src = card.fallbackImage;
+                  }
+                }}
                 alt={card.alt || ""}
-                className="pillar-photo h-full w-full object-cover"
+                className="pillar-photo h-full w-full object-contain"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent pointer-events-none" />
               {(card.title || card.subtitle) && (
                 <div className="absolute bottom-6 left-6 right-6 z-10">
                   {card.subtitle && (
