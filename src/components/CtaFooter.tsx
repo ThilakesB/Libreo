@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Hls from "hls.js";
 
 const CtaFooter = () => {
+  const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -13,6 +14,9 @@ const CtaFooter = () => {
 
     if (Hls.isSupported()) {
       const hls = new Hls();
+      hls.on(Hls.Events.ERROR, (_, error) => {
+        if (error.fatal) setPlaying(false);
+      });
       hls.loadSource(src);
       hls.attachMedia(video);
       return () => hls.destroy();
@@ -23,9 +27,31 @@ const CtaFooter = () => {
 
   return (
     <section className="relative py-32 px-6 md:px-16 lg:px-24 text-center overflow-hidden">
-      {/* Background HLS Video */}
+      {!playing && (
+        <svg aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none">
+          {[0, 1].map(layer => (
+            <g key={layer} className="hero-wave" fill="none" stroke="#a9d6ee">
+              {Array.from({ length: 36 }, (_, i) => {
+                const y = 350 + i * 3;
+                const amplitude = 290 - i * 9;
+                const cycle = `c400 ${-amplitude} 800 ${amplitude} 1200 0`;
+                return (
+                  <path key={i} opacity={0.38 - i * 0.009}
+                    d={`M0 ${y} ${cycle} ${cycle}`} />
+                );
+              })}
+            </g>
+          ))}
+        </svg>
+      )}
       <video
         ref={videoRef}
+        onPlaying={() => setPlaying(true)}
+        onWaiting={() => setPlaying(false)}
+        onPause={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
+        style={{ opacity: playing ? 1 : 0 }}
         autoPlay
         loop
         muted
