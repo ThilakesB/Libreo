@@ -2,6 +2,116 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Hls from "hls.js";
 
+function FlowingWaves() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", { depth: false, antialias: false });
+    if (!gl) return;
+    const program = gl.createProgram();
+    if (!program) return;
+    const attach = (type: number, source: string) => {
+      const shader = gl.createShader(type);
+      if (!shader) return;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    };
+    attach(gl.VERTEX_SHADER, `
+      attribute vec2 position;
+      varying mediump vec2 uv;
+      void main() {
+        uv = position * .5 + .5;
+        gl_Position = vec4(position, 0., 1.);
+      }`);
+    attach(gl.FRAGMENT_SHADER, `
+      precision mediump float;
+      varying mediump vec2 uv;
+      uniform float time;
+      uniform float pixel;
+      void main() {
+        float x = uv.x;
+        float t = time;
+        vec3 light = vec3(0.);
+        for (int i = 0; i < 3; i++) {
+          float k = float(i);
+          float phase = x * 6.28 + k * 1.9 + t * (.32 + .08*k);
+          float y = .5 + .19*sin(phase) + .07*cos(phase*2.0 - t);
+          float width = .02 + .12*abs(sin(phase + t*.4));
+          float d = abs(uv.y-y);
+          float lines = abs(fract(d/width*7.)-.5);
+          float edge = 1.-smoothstep(.02, .02+min(.47, pixel*7./width), lines);
+          float veil = 1.-smoothstep(0., width, d);
+          vec3 hue = mix(vec3(.12,.67,1.),vec3(.75,.28,1.),.5+.5*sin(phase+k));
+          light += hue * (veil*(.19+.52*edge) + .24*exp(-35.*d));
+        }
+        float mask = smoothstep(.08,.53,length((uv-.5)*vec2(1.1,1.45)));
+        gl_FragColor = vec4(light*(.2+.8*mask),1.);
+      }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return;
+    }
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const pos = gl.getAttribLocation(program, "position");
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+    const time = gl.getUniformLocation(program, "time");
+    const pixel = gl.getUniformLocation(program, "pixel");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let frame = 0;
+    let last = -Infinity;
+    const draw = (now: number) => {
+      if (now - last >= 32) {
+        gl.uniform1f(time, reduced.matches ? 0 : (now / 1000) % (Math.PI * 50));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        last = now;
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(draw);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = -Infinity;
+      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    };
+    const resize = new ResizeObserver(() => {
+      const scale = Math.min(devicePixelRatio, 1.5, 1920 / Math.max(canvas.clientWidth, 1));
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(pixel, 1 / canvas.height);
+      sync();
+    });
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      sync();
+    });
+    observer.observe(canvas);
+    resize.observe(canvas);
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      resize.disconnect();
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    };
+  }, []);
+
+  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 z-0 h-full w-full pointer-events-none mix-blend-screen" />;
+}
+
 const CtaFooter = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -53,6 +163,8 @@ const CtaFooter = () => {
         playsInline
         className="absolute inset-0 w-full h-full object-cover z-0"
       />
+
+      <FlowingWaves />
 
       {/* Top fade */}
       <div
